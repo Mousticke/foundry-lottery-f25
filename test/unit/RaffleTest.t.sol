@@ -30,9 +30,31 @@ contract RaffleTest is Test {
         gasLane = config.gasLane;
         subscriptionId = config.subscriptionId;
         callbackGasLimit = config.callbackGasLimit;
+
+        vm.deal(PLAYER, STARTING_PLAYER_BALANCE);
     }
 
     function test_RaffleShouldBeInitializedAsOpened() external view {
         assert(raffle.getRaffleState() == Raffle.RaffleState.OPEN);
+    }
+
+    function test_RaffleRevertWhenYouDontPayEnough() external {
+        //Arrange
+        vm.prank(PLAYER);
+        //Act / Assert
+        vm.expectRevert(Raffle.Raffle__SendMoreToEnterRaffle.selector);
+
+        raffle.enterRaffle();
+    }
+
+    function test_RafleRecordsPlayerWhenTheyEnter() external {
+        //Arrange
+        vm.prank(PLAYER);
+
+        //Act / Assert
+        raffle.enterRaffle{value: entranceFee}();
+        address playerRecorded = raffle.getPlayer(0);
+
+        assert(playerRecorded == PLAYER);
     }
 }
