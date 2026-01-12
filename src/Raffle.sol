@@ -90,7 +90,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
     function checkUpkeep(
         bytes memory /* checkData */
     ) public view returns (bool upkeepNeeded, bytes memory /* performData */) {
-        bool timeHasPassed = (block.timestamp - s_lastTimeStamp) < i_interval;
+        bool timeHasPassed = (block.timestamp - s_lastTimeStamp) >= i_interval;
         bool isOpened = s_raffleState == RaffleState.OPEN;
         bool hasBalance = address(this).balance > 0;
         bool hasPlayers = s_players.length > 0;
@@ -102,10 +102,6 @@ contract Raffle is VRFConsumerBaseV2Plus {
 
     function performUpkeep(bytes calldata /* performData */) external {
         // Pick a random winner
-        if ((block.timestamp - s_lastTimeStamp) < i_interval) {
-            revert("Interval time has not passed yet");
-        }
-
         (bool upkeepNeeded, ) = checkUpkeep("");
 
         if (!upkeepNeeded) {
